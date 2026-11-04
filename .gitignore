@@ -1,0 +1,13 @@
+.venv/
+.env
+__pycache__/
+*.pyc
+# dbt and Airflow output (added in later milestones)
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+logs/
+
+# Personal files that should never go to GitHub (resumes contain your phone number)
+*.docx
+*.pdf
