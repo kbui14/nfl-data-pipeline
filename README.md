@@ -18,6 +18,7 @@ python -m venv .venv
 .venv\Scripts\pip install -r requirements.txt
 copy .env.example .env
 .venv\Scripts\python -m ingest.load_schedules     # load all NFL games
+.venv\Scripts\python -m ingest.load_pbp           # backfill play-by-play, 1999-present
 ```
 
 ## Status
