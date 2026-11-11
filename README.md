@@ -19,7 +19,12 @@ python -m venv .venv
 copy .env.example .env
 .venv\Scripts\python -m ingest.load_schedules     # load all NFL games
 .venv\Scripts\python -m ingest.load_pbp           # backfill play-by-play, 1999-present
+.venv\Scripts\python -m ingest.load_rosters       # backfill weekly rosters, 2002-present
 ```
+
+## Known data gaps
+- Play-by-play is missing for 3 finished games in the source: `1999_01_BAL_STL`, `2000_03_SD_KC`, `2000_06_BUF_MIA`.
+- Weekly rosters start in 2002, so player team history doesn't cover 1999-2001.
 
 ## Status
 🚧 In progress. See [CHECKLIST.md](CHECKLIST.md).
