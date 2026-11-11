@@ -1,0 +1,20 @@
+version: 2
+
+# Sources = the raw tables our Python loaders write. Models refer to them with
+# {{ source('nfl_raw', 'games') }} instead of hard-coding raw.games, so dbt can
+# draw lineage and check freshness.
+sources:
+  - name: nfl_raw
+    schema: raw
+    config:
+      loaded_at_field: _loaded_at
+      freshness:  # the pipeline runs weekly
+        warn_after: {count: 8, period: day}
+        error_after: {count: 15, period: day}
+    tables:
+      - name: games
+        description: One row per NFL game, 1999 to the current season (including future games).
+      - name: plays
+        description: One row per play, 1999 to now. Loaded by ingest/load_pbp.py.
+      - name: rosters_weekly
+        description: Weekly team rosters, 2002 to now. Contains null IDs and duplicate players; cleaned in staging.

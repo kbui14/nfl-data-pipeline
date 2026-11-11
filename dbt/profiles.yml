@@ -1,0 +1,16 @@
+# How dbt connects to the warehouse. dbt finds this file because you run
+# dbt commands from inside the dbt/ folder.
+# Values come from environment variables, falling back to the local Docker
+# defaults in .env.example (local development values only).
+nfl:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('WAREHOUSE_HOST', 'localhost') }}"
+      port: "{{ env_var('WAREHOUSE_PORT', '5434') | as_number }}"
+      dbname: "{{ env_var('WAREHOUSE_DB', 'nfl') }}"
+      user: "{{ env_var('WAREHOUSE_USER', 'nfl') }}"
+      password: "{{ env_var('WAREHOUSE_PASSWORD', 'nfl_local_dev_only') }}"
+      schema: analytics
+      threads: 4

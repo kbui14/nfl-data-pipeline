@@ -1,0 +1,55 @@
+version: 2
+
+# Tests run with `dbt test` (or `dbt build`). Each test is a query that looks
+# for bad rows; the test passes when it finds none.
+
+models:
+  - name: stg_games
+    description: One row per game, cleaned. Includes future games (is_finished = false).
+    columns:
+      - name: game_id
+        description: Unique game ID, e.g. 2026_09_KC_BUF (season_week_away_home).
+        data_tests:
+          - unique
+          - not_null
+      - name: season
+        data_tests:
+          - not_null
+      - name: game_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["REG", "WC", "DIV", "CON", "SB"]
+
+  - name: stg_plays
+    description: One row per play, with flags as booleans and counts as integers.
+    columns:
+      - name: play_key
+        description: game_id + play_id. Unique for every play.
+        data_tests:
+          - unique
+          - not_null
+      - name: game_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_games')
+                field: game_id
+      - name: season_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["REG", "POST"]
+
+  - name: stg_rosters_weekly
+    description: One row per player per week. Rows without a player ID are removed, duplicates collapsed (ACT preferred).
+    columns:
+      - name: roster_key
+        description: season-week-player_id. These tests check your dedupe logic.
+        data_tests:
+          - unique
+          - not_null
+      - name: player_id
+        data_tests:
+          - not_null

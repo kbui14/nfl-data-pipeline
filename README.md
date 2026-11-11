@@ -20,6 +20,8 @@ copy .env.example .env
 .venv\Scripts\python -m ingest.load_schedules     # load all NFL games
 .venv\Scripts\python -m ingest.load_pbp           # backfill play-by-play, 1999-present
 .venv\Scripts\python -m ingest.load_rosters       # backfill weekly rosters, 2002-present
+cd dbt
+..\.venv\Scripts\dbt build                      # build staging models and run all tests
 ```
 
 ## Known data gaps

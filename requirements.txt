@@ -5,3 +5,5 @@ pandas==3.1.0
 psycopg[binary]==3.3.7
 python-dotenv
 truststore==0.10.5
+dbt-core==1.12.6
+dbt-postgres==1.11.0
