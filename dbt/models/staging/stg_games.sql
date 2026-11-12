@@ -15,8 +15,10 @@ select
     gameday::date as game_date,               -- raw stores it as text
     gametime as kickoff_time_et,
 
-    home_team,
-    away_team,
+    {{ current_team_code('home_team') }} as home_team,    -- current franchise code (OAK -> LV)
+    {{ current_team_code('away_team') }} as away_team,
+    home_team as home_team_code_at_time,                 -- the code used that season
+    away_team as away_team_code_at_time,
     home_score,
     away_score,
     home_score is not null as is_finished,    -- future games have no score yet

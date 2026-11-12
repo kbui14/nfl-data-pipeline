@@ -18,10 +18,10 @@ select
     season_type,
     week,
     game_date::date as game_date,
-    home_team,
-    away_team,
-    posteam as offense_team,
-    defteam as defense_team,
+    {{ current_team_code('home_team') }} as home_team,
+    {{ current_team_code('away_team') }} as away_team,
+    {{ current_team_code('posteam') }} as offense_team,   -- some plays have '' here; becomes null
+    {{ current_team_code('defteam') }} as defense_team,
 
     -- situation
     qtr::int as quarter,

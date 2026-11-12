@@ -1,9 +1,10 @@
 # The services this project runs. Start everything with:  docker compose up -d
-# Milestone 0: just the warehouse database. Airflow gets added in Milestone 5.
+# Milestone 0: just the warehouse database. Airflow gets added in Milestone 6.
 services:
   warehouse:
     image: postgres:16
     container_name: nfl-warehouse
+    restart: unless-stopped  # start again automatically when Docker starts (e.g. after a PC restart)
     environment:
       POSTGRES_DB: ${WAREHOUSE_DB}
       POSTGRES_USER: ${WAREHOUSE_USER}

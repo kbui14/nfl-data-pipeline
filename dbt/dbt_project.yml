@@ -11,8 +11,28 @@ vars:
   # The reconciliation test ignores these and fails on anything new.
   known_missing_pbp_games: ["1999_01_BAL_STL", "2000_03_SD_KC", "2000_06_BUF_MIA"]
 
+  # Old or source-specific team codes -> the franchise's current code.
+  # Used by the current_team_code() macro in every staging model.
+  team_code_aliases:
+    OAK: LV    # Raiders moved to Las Vegas in 2020
+    SD: LAC    # Chargers moved to Los Angeles in 2017
+    STL: LA    # Rams moved to Los Angeles in 2016
+    LAR: LA
+    SL: LA     # roster code for St. Louis Rams
+    ARZ: ARI   # roster codes, 2002-2015
+    BLT: BAL
+    CLV: CLE
+    HST: HOU
+
 models:
   nfl:
     staging:
       +schema: staging
       +materialized: view  # cheap to rebuild, always reflects the latest raw data
+    marts:
+      +schema: marts
+      +materialized: table  # analysts query these a lot, so store the results
+
+seeds:
+  nfl:
+    +schema: reference  # small, hand-maintained lookup data (teams.csv)

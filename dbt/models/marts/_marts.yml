@@ -1,0 +1,72 @@
+version: 2
+
+# The star schema. Facts (fct_) hold events and numbers; dimensions (dim_)
+# describe the who/what/when. The relationships tests prove every fact row
+# joins to its dimensions, including the team-code mapping.
+
+models:
+  - name: dim_team
+    description: One row per current NFL franchise.
+    columns:
+      - name: team_abbr
+        data_tests: [unique, not_null]
+
+  - name: dim_game
+    description: One row per game, with the result once it's played.
+    columns:
+      - name: game_id
+        data_tests: [unique, not_null]
+      - name: home_team
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_team')
+                field: team_abbr
+      - name: away_team
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_team')
+                field: team_abbr
+
+  - name: fct_plays
+    description: One row per play. The center of the star schema.
+    columns:
+      - name: play_key
+        data_tests: [unique, not_null]
+      - name: game_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_game')
+                field: game_id
+      - name: offense_team
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_team')
+                field: team_abbr
+
+  - name: dim_player
+    description: One row per player per team stint (SCD Type 2), from weekly rosters (2002+).
+    columns:
+      - name: player_stint_key
+        data_tests: [unique, not_null]
+      - name: team
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_team')
+                field: team_abbr
+
+  - name: fct_player_game_stats
+    description: One row per player per game. Passing, rushing and receiving totals (approximate box score) plus EPA.
+    columns:
+      - name: player_game_key
+        data_tests: [unique, not_null]
+      - name: game_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_game')
+                field: game_id

@@ -33,7 +33,7 @@ select
     season,
     week,
     game_type,
-    team,
+    {{ current_team_code('team') }} as team,             -- HST -> HOU, SL -> LA, ...
     gsis_id as player_id,
     full_name as player_name,
     position,
