@@ -13,7 +13,7 @@ nflverse ──▶ Python (extract + idempotent load) ──▶ Postgres raw ─
 
 ## Quick start
 ```powershell
-docker compose up -d                              # start the warehouse
+docker compose up -d --build                      # start the warehouse + Airflow (UI: http://localhost:8081)
 python -m venv .venv
 .venv\Scripts\pip install -r requirements.txt
 copy .env.example .env
@@ -23,6 +23,11 @@ copy .env.example .env
 cd dbt
 ..\.venv\Scripts\dbt seed                       # load reference data (teams)
 ..\.venv\Scripts\dbt build                      # build staging + marts and run all tests
+```
+
+After the first load, Airflow's `nfl_weekly` DAG keeps it current: every Tuesday it loads the current season (plays and rosters in parallel, after games) and runs `dbt build`. Backfill a past period with:
+```powershell
+docker exec nfl-airflow airflow backfill create --dag-id nfl_weekly --from-date 2025-12-01 --to-date 2025-12-08
 ```
 
 ## Data model

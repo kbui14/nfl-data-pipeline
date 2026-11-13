@@ -1,5 +1,7 @@
 # The services this project runs. Start everything with:  docker compose up -d
-# Milestone 0: just the warehouse database. Airflow gets added in Milestone 6.
+#   warehouse   - PostgreSQL with your NFL data (raw, staging, marts)
+#   airflow-db  - PostgreSQL where Airflow keeps its own records (runs, task states)
+#   airflow     - the scheduler + web UI that runs the pipeline every week
 services:
   warehouse:
     image: postgres:16
@@ -20,5 +22,56 @@ services:
       interval: 5s
       retries: 10
 
+  # Airflow's bookkeeping database. Kept separate from the warehouse on purpose:
+  # orchestration metadata and analytics data have different jobs.
+  airflow-db:
+    image: postgres:16
+    container_name: nfl-airflow-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: airflow
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow_local_dev_only
+    volumes:
+      - airflow-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U airflow -d airflow"]
+      interval: 5s
+      retries: 10
+
+  airflow:
+    build:
+      context: .                      # the project folder, so the image can copy requirements.txt
+      dockerfile: airflow/Dockerfile
+    image: nfl-airflow
+    container_name: nfl-airflow
+    restart: unless-stopped
+    # "standalone" runs every Airflow component in one container. Fine for local
+    # development; production splits them up (see lesson 07).
+    command: standalone
+    depends_on:
+      airflow-db: {condition: service_healthy}
+      warehouse: {condition: service_healthy}
+    environment:
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow_local_dev_only@airflow-db:5432/airflow
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"   # nothing runs until you switch it on
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true" # local only: no login screen
+      # Inside Docker's network, containers reach each other by service name.
+      # So from here the warehouse is "warehouse:5432", not "localhost:5434".
+      WAREHOUSE_HOST: warehouse
+      WAREHOUSE_PORT: "5432"
+      WAREHOUSE_DB: ${WAREHOUSE_DB}
+      WAREHOUSE_USER: ${WAREHOUSE_USER}
+      WAREHOUSE_PASSWORD: ${WAREHOUSE_PASSWORD}
+    ports:
+      - "8081:8080"   # Airflow UI at http://localhost:8081 (8080 is taken on your PC)
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags   # edit DAGs on your PC; Airflow sees changes
+      - ./ingest:/opt/project/ingest       # your loaders
+      - ./dbt:/opt/project/dbt             # your dbt project
+
 volumes:
   warehouse-data:
+  airflow-db-data:

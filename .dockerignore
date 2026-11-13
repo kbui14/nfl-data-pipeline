@@ -1,0 +1,10 @@
+# Files Docker doesn't need when building the Airflow image. Without this,
+# Docker would copy your whole .venv (hundreds of MB) into every build.
+.venv/
+.git/
+dbt/target/
+dbt/logs/
+docs/
+*.docx
+*.pdf
+*.png
