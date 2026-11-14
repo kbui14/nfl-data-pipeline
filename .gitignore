@@ -11,3 +11,9 @@ logs/
 # Personal files that should never go to GitHub (resumes contain your phone number)
 *.docx
 *.pdf
+
+# dbt anonymous user ID (machine-specific)
+dbt/.user.yml
+
+# Personal notes: interview prep, resume drafts
+private/

@@ -60,9 +60,3 @@ with DAG(
     )
 
     load_schedules >> [load_pbp, load_rosters] >> dbt_build
-    # TODO(Kevin): set the order the tasks run in, using >>.
-    #   load_schedules runs first.
-    #   Then load_pbp and load_rosters run AT THE SAME TIME (they don't depend on each other).
-    #   dbt_build runs only after BOTH loads finish.
-    # Hint: a list in [ ] means "these together", e.g.  a >> [b, c] >> d
-    # Until you do this, Airflow runs all four at once, so dbt could build before the data arrives.
