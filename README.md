@@ -82,7 +82,7 @@ Star schema in the `marts` schema:
 **Teams at home on average win about 55-61% of their games.** However, some outliers were in 2019 and 2020. The 2020 season had few to no fans in the Stadium due to COVID. However, in 2019 the percentage was already low before COVID, so fans are not the only explanation for home field advantages.
  → [analysis/02_home_field_advantage.sql](analysis/02_home_field_advantage.sql)
 
-**Teams passing percentage has not changed overall throughout the years. However, in neutral early downs we do see an slight increase from 2013 onwards jumping from 48%-50% to 53-54% by 2023.
+**Teams passing percentage has not changed overall throughout the years.** However, in neutral early downs we do see an slight increase from 2013 onwards jumping from 48%-50% to 53-54% by 2023.
  → [analysis/03_pass_rate.sql](analysis/03_pass_rate.sql)
 
 ---
