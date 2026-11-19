@@ -46,7 +46,7 @@ def load_season(season: int) -> int:
 
     with connect() as conn:  # one transaction: DELETE + COPY succeed or fail together
         written = overwrite_partition(
-        conn, rosters, schema="raw", table="rosters_weekly", column="season", value=season
+            conn, rosters, schema="raw", table="rosters_weekly", column="season", value=season
     )
 
     print(f"  {season}: {written:>6,} rows in {time.time() - start:.1f}s")

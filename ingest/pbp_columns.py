@@ -38,12 +38,6 @@ PBP_COLUMNS = [
     "passer_player_id", "passer_player_name",
     "receiver_player_id", "receiver_player_name",
     "rusher_player_id", "rusher_player_name",
-
-    # TODO(Kevin): add 4-6 columns you want for your own analysis.
-    # Ideas: 4th-down decisions ("fourth_down_converted", "fourth_down_failed"),
-    # 3rd downs ("third_down_converted", "third_down_failed"),
-    # coaches ("home_coach", "away_coach"), weather ("roof", "temp", "wind").
-    # Check the dictionary link above for more.
     "fourth_down_converted", "fourth_down_failed",
     "third_down_converted", "third_down_failed",
     "roof", "temp", "wind"

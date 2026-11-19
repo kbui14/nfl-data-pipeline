@@ -31,11 +31,6 @@ passing as (
     group by game_id, season, week, passer_player_id
 ),
 
--- TODO(Kevin): write the rushing CTE, following the passing CTE above.
---   Rows: plays where rusher_player_id is not null
---   Fill in: carries (count), rushing_yards, rushing_tds (touchdown and no fumble lost), rushing_epa
---   Put 0 in every passing and receiving column, in the SAME order as passing.
--- (Until then, this placeholder returns no rows with the right columns.)
 rushing as (
     select
         game_id, season, week,
@@ -53,9 +48,6 @@ rushing as (
     group by game_id, season, week, rusher_player_id
 ),
 
--- TODO(Kevin): write the receiving CTE the same way.
---   Rows: plays where receiver_player_id is not null
---   Fill in: targets (count), receiving_yards, receiving_tds, receiving_epa
 receiving as (
     select
         game_id, season, week,
