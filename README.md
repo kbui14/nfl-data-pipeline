@@ -79,10 +79,10 @@ Star schema in the `marts` schema:
 
 **Teams are going for it on 4th down far more often.** For about 20 years they went for it on ~12% of 4th downs (11.9% in 1999, 12.4% in 2015). Since 2018 the rate has nearly doubled, reaching 23.3% in 2025, in line with the league's adoption of analytics. → [analysis/01_fourth_down_go_rate.sql](analysis/01_fourth_down_go_rate.sql)
 
-**Teams at home on average win about 55-61% of their games.** However, some outliers were in 2019 and 2020. The 2020 season had few to no fans in the Stadium due to COVID. However, in 2019 the percentage was already low before COVID, so fans are not the only explanation for home field advantages.
+**Teams at home on average win about 55-61% of their games.** However, some outliers were in 2019 and 2020. The 2020 season had few to no fans in the stadium due to COVID. However, in 2019 the percentage was already low before COVID, so fans are not the only explanation for home-field advantage.
  → [analysis/02_home_field_advantage.sql](analysis/02_home_field_advantage.sql)
 
-**Teams passing percentage has not changed overall throughout the years.** However, in neutral early downs we do see an slight increase from 2013 onwards jumping from 48%-50% to 53-54% by 2023.
+**Teams' passing percentage has not changed overall throughout the years.** However, in neutral early downs we do see a slight increase from 2013 onwards jumping from 48%-50% to 53-54% by 2023.
  → [analysis/03_pass_rate.sql](analysis/03_pass_rate.sql)
 
 ---
@@ -120,5 +120,4 @@ ingest/        Python loaders (extract + idempotent load)
 dbt/           staging and mart models, tests, macros, team seed
 airflow/       Airflow image and the weekly DAG
 analysis/      SQL for the findings above
-docs/lessons/  notes on the concepts and decisions behind each milestone
 ```

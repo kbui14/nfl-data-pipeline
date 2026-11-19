@@ -17,3 +17,8 @@ dbt/.user.yml
 
 # Personal notes: interview prep, resume drafts
 private/
+
+# Learning notes and AI assistant instructions (kept locally, not published)
+CLAUDE.md
+CHECKLIST.md
+docs/lessons/
