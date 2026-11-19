@@ -49,7 +49,6 @@ Star schema in the `marts` schema:
 | `dim_team` | One row per franchise (conformed across sources) | 32 |
 | `dim_player` | One row per player per team stint (SCD Type 2) | 35K |
 
-<!-- TODO(Kevin): replace with your full lineage screenshot (raw -> staging -> marts) -->
 ![dbt lineage graph](docs/images/lineage.png)
 
 ---
