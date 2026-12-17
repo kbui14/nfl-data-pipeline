@@ -1,0 +1,99 @@
+# Continuous integration: every push and pull request runs the real pipeline on
+# two seasons of data in a throwaway Postgres, then builds and tests every model.
+# Nothing here touches the local warehouse.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:  # adds a "Run workflow" button on GitHub
+
+permissions:
+  contents: read  # this workflow only needs to read the code
+
+concurrency:  # a newer push cancels the older run
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      warehouse:
+        image: postgres:16  # same version as docker-compose.yml
+        env:
+          POSTGRES_DB: nfl
+          POSTGRES_USER: nfl
+          POSTGRES_PASSWORD: ci_only
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U nfl -d nfl"
+          --health-interval 5s
+          --health-retries 10
+
+    env:
+      # Read by ingest/db.py and dbt/profiles.yml
+      WAREHOUSE_HOST: localhost
+      WAREHOUSE_PORT: "5432"
+      WAREHOUSE_DB: nfl
+      WAREHOUSE_USER: nfl
+      WAREHOUSE_PASSWORD: ci_only
+      # Read by psql
+      PGHOST: localhost
+      PGUSER: nfl
+      PGDATABASE: nfl
+      PGPASSWORD: ci_only
+      # Two finished seasons, so the source data is complete and rarely changes.
+      # 2015 has the messy cases: duplicate roster rows and old team codes (OAK, SD, STL).
+      # 2025 has the current format.
+      CI_SEASONS: "2015 2025"
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt ruff==0.17.7
+
+      - name: Lint Python
+        run: ruff check --select E4,E7,E9,F ingest airflow  # real errors only, not style
+
+      - name: Create schemas
+        run: psql -v ON_ERROR_STOP=1 -f sql/init/01_create_schemas.sql
+
+      - name: Load two seasons
+        run: |
+          python -m ingest.load_schedules
+          for season in $CI_SEASONS; do
+            python -m ingest.load_pbp --season "$season"
+            python -m ingest.load_rosters --season "$season"
+          done
+
+      - name: Load it again and check that no rows were duplicated
+        run: |
+          counts="select (select count(*) from raw.games), (select count(*) from raw.plays), (select count(*) from raw.rosters_weekly)"
+          before=$(psql -v ON_ERROR_STOP=1 -At -c "$counts")
+          python -m ingest.load_schedules
+          for season in $CI_SEASONS; do
+            python -m ingest.load_pbp --season "$season"
+            python -m ingest.load_rosters --season "$season"
+          done
+          after=$(psql -v ON_ERROR_STOP=1 -At -c "$counts")
+          echo "games|plays|rosters  before: $before  after: $after"
+          test "$before" = "$after"
+
+      # The schedule covers every season, but CI only has plays for two. Without
+      # this, the "finished games have plays" test would fail on the other seasons.
+      - name: Keep only the CI seasons' games
+        run: psql -v ON_ERROR_STOP=1 -c "delete from raw.games where season not in (${CI_SEASONS// /, })"
+
+      - name: Build and test all dbt models
+        working-directory: dbt
+        run: dbt build

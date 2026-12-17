@@ -1,15 +1,17 @@
 # NFL Data Pipeline
 
+[![CI](https://github.com/kbui14/nfl-data-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/kbui14/nfl-data-pipeline/actions/workflows/ci.yml)
+
 An end-to-end ELT pipeline that loads **28 seasons of NFL data (1999–2026)** into a PostgreSQL warehouse, models it into a tested star schema with dbt, and refreshes itself every week with Airflow.
 
-**Stack:** Python · PostgreSQL · dbt · Apache Airflow · Docker
+**Stack:** Python · PostgreSQL · dbt · Apache Airflow · Docker · GitHub Actions
 **Data:** [nflverse](https://github.com/nflverse): schedules, play-by-play and weekly rosters
 
 | | |
 |---|---|
 | Plays loaded | **1.3M** (1999–2026) |
 | Roster rows | **930K** weekly rows (2002–2026) |
-| Automated data checks | **39** dbt tests, run on every build |
+| Automated data checks | **30** dbt tests, run on every build |
 | Weekly refresh | **~30 seconds** end to end |
 
 ---
@@ -29,7 +31,7 @@ flowchart LR
 
 ```
                    ┌─▶ load_pbp ─────┐
-load_schedules ────┤                 ├──▶ dbt_build (39 tests)
+load_schedules ────┤                 ├──▶ dbt_build (30 tests)
                    └─▶ load_rosters ─┘
 ```
 
@@ -71,6 +73,7 @@ Star schema in the `marts` schema:
 - **Reconciliation test:** every finished game must have play-by-play (3 known source gaps are documented and excluded, so any new gap fails)
 - **Business-rule test:** every finished game has a winner or is a tie
 - **Source freshness:** warns if the raw tables haven't loaded in 8 days, errors after 15
+- **Continuous integration:** every push loads two seasons into a throwaway Postgres, loads them again to prove no rows are duplicated, then runs all 30 tests. One of the seasons is 2015 because it has the duplicate roster rows and old team codes the models need to handle. → [.github/workflows/ci.yml](.github/workflows/ci.yml)
 
 ---
 
@@ -100,7 +103,7 @@ python -m venv .venv
 .venv\Scripts\python -m ingest.load_rosters       # backfill weekly rosters, 2002-present
 cd dbt
 ..\.venv\Scripts\dbt seed
-..\.venv\Scripts\dbt build                        # staging + marts + all 39 tests
+..\.venv\Scripts\dbt build                        # staging + marts + all 30 tests
 ```
 
 Then switch on the `nfl_weekly` DAG in Airflow to keep it current. To re-run a past period:
@@ -119,4 +122,5 @@ ingest/        Python loaders (extract + idempotent load)
 dbt/           staging and mart models, tests, macros, team seed
 airflow/       Airflow image and the weekly DAG
 analysis/      SQL for the findings above
+.github/       CI workflow (GitHub Actions)
 ```
